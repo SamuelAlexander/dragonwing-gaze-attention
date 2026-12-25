@@ -58,7 +58,7 @@ STAGES = [
      "Warp each eye into the model's canonical frame. The right eye is mirrored.",
      "96x160 grayscale in"),
     ("stage4-gaze", 4, "eyegaze output",
-     "Per-eye gaze, then the two eyes averaged into one direction.",
+     "Per-eye gaze, then the average of the two eyes.",
      "2.58M parameters, 4.78 ms per eye"),
 ]
 
@@ -111,7 +111,7 @@ def render(cap, writers, det, mm, gm, mesh, limit=0, total=0):
         R.place(img, rect, [(seen, "what the model receives",
                              "letterboxed to 4:3, padding included"),
                             (boxed, "what it returns",
-                             "one box per face, plus five coarse points")])
+                             "a box for each face, plus five coarse points")])
         writers[name].write(img)
 
         if not faces:
@@ -198,7 +198,7 @@ def render(cap, writers, det, mm, gm, mesh, limit=0, total=0):
             520, 190)
         name, no, model, what, note = STAGES[3]
         img, rect = R.card(no, model, what, note)
-        R.place(img, rect, [(g_vis, "blue and green: one estimate per eye",
+        R.place(img, rect, [(g_vis, "blue and green: the estimate for each eye",
                              "white: their mean, the direction the app uses"),
                             (gaze_panel, "pitch / yaw, degrees", None, 1.0)],
               weights=[5, 2])

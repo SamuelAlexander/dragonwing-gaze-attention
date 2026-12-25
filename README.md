@@ -73,7 +73,7 @@ A 128x128 crop of the face, visibly pixelated, is enough to place 68 points on t
 
 Both patches are warps, not crops: the eye lands at the same place and scale every time, which is the geometry the model was trained on. The right eye is mirrored on the way in and its yaw negated on the way out.
 
-### Stage 4: two eyes, one direction
+### Stage 4: average the two eyes
 
 ![Per-eye gaze arrows in blue and green, and their mean in white](images/stage4-gaze.jpg)
 
@@ -177,7 +177,7 @@ python3 -m venv venv
 
 Install `opencv-python`, not `opencv-python-headless`, or `--display` fails later. Copy `models/` and `scripts/` across with `scp`.
 
-## Step 3: one eye, one number
+## Step 3: read the gaze of a single eye
 
 Start with a single eye through EyeGaze, and read the model's tensors before writing code around it:
 
@@ -256,7 +256,7 @@ patch = cv2.equalizeHist(cv2.warpAffine(gray, transform[:2], (160, 96)))
 
 The model reads iris position relative to the patch, so a box that merely contains the eye, at the wrong scale or offset, shifts the answer.
 
-## Step 5: two eyes, one direction, and what head pose is for
+## Step 5: average the two eyes, and what head pose is for
 
 Turn each eye's pitch and yaw into a direction and average the two:
 
@@ -481,7 +481,7 @@ scripts/
   stop_live.sh          stop it cleanly, video intact
   fetch_3dmm_basis.py   download the landmark basis arrays
   inspect_models.py     each model's input and output tensors
-  check_chain.py        the whole chain on one image
+  check_chain.py        run the whole chain on a still image
   check_fusion.py       head- or camera-relative? ground truth
   verify_backends.py    CPU vs NPU per model, same inputs
   bench.py              per-stage and pipeline timings
@@ -494,7 +494,7 @@ scripts/
   stage_videos.py       per-stage videos and stills
   stage_render.py       their shared layout
   pipeline_strip.py     the four-stage overview image
-  hero_pipeline.py      the four stages as one 4:3 clip
+  hero_pipeline.py      the four stages as a 4:3 clip
   doc_figures.py        scheduling and calibration charts
   error_cone.py         angular error at a viewing distance
   render_doc_assets.py  diagrams, tables, this tree as PNG

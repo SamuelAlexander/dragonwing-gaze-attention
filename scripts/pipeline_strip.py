@@ -56,9 +56,9 @@ def main():
     args = ap.parse_args()
 
     img = np.full((H, W, 3), R.PAPER, dtype=np.uint8)
-    R._text(img, "One frame, four models", (MARGIN, 58), (1.05, 3), R.INK)
-    R._text(img, "One camera frame, read left to right and top to bottom. Every panel is a "
-                 "real run: each model's input beside what it hands to the next stage.",
+    R._text(img, "From camera frame to gaze direction", (MARGIN, 58), (1.05, 3), R.INK)
+    R._text(img, "Read left to right and top to bottom. Every panel is from a real run and "
+                 "shows what a model receives, what it returns, or both.",
             (MARGIN, 92), R.SUBTITLE, R.MUTED)
     cv2.line(img, (MARGIN, 118), (W - MARGIN, 118), R.RULE, 2)
 
