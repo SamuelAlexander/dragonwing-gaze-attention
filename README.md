@@ -126,9 +126,11 @@ The banner shows each cue against its threshold. On task those are 20 and 15 deg
 - A computer with an **arm64** Python 3.10 to 3.13 for the AI Hub client
 
 ```bash
-python -m venv venv && ./venv/bin/pip install "qai-hub-models" qai-hub
+python -m venv venv && ./venv/bin/pip install "qai-hub-models[face-det-lite,facemap-3dmm]==0.58.0" qai-hub
 ./venv/bin/python -c "import platform; print(platform.machine())"   # must say arm64
 ```
+
+> **Gotcha: keep the version.** Step 1 and its workarounds were run with 0.58.0. Newer releases (0.70.0, checked 2026-12-26) ignore the names in the square brackets, so `scikit-image`, which `face_det_lite` needs, is not installed.
 
 ## Step 1: get the three models from AI Hub
 
