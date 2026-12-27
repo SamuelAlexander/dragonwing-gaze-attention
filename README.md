@@ -538,3 +538,7 @@ The lessons carry over to any pipeline where one model feeds another:
 - **Every model matching its reference does not mean the pipeline does.** Each model here matched its CPU reference to a fraction of a degree while the chain differed by five. Check behaviour at the decision, on the backend you ship.
 - **Measure on data that looks like the deployment.** The detector-scheduling advice reversed between a handheld close-up and a person at a desk.
 - **When one signal has a blind spot, add one that fails differently.** Gaze misses eyes looking down; the head does not.
+
+## License
+
+The code in this repository is Apache-2.0, except the landmark decoding in `scripts/gaze_common.py`. I ported that from Qualcomm's AI Hub Models, and it stays under [BSD-3-Clause](https://github.com/SamuelAlexander/dragonwing-gaze-attention/blob/main/LICENSES/BSD-3-Clause-Qualcomm-AI-Hub-Models.txt).

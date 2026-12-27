@@ -176,6 +176,9 @@ class FaceMesh:
 
     Ported from the zoo's torch implementation to numpy so it runs on the board
     without pulling in torch.
+
+    Copyright 2025 Qualcomm Technologies, Inc. and/or its subsidiaries. BSD-3-Clause, see
+    LICENSES/BSD-3-Clause-Qualcomm-AI-Hub-Models.txt.
     """
 
     def __init__(self, basis_dir):
