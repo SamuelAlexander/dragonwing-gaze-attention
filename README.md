@@ -1,6 +1,6 @@
 # Eye Gaze Attention Monitoring on the Dragonwing IQ-9075
 
-Chain a face detector, a facial landmark model and a gaze estimator on the Dragonwing IQ-9075 NPU, then build an operator attention monitor on top: four NPU inferences per frame at 38 FPS on 1080p video, sized to what a 15-degree gaze model can actually tell you.
+Chain a face detector, a facial landmark model and a gaze estimator on the Dragonwing IQ-9075 NPU, then build an operator attention monitor on top: four NPU inferences per frame at 34 FPS on 1080p video, sized to what a 15-degree gaze model can actually tell you.
 
 **Author:** Samuel Alexander  
 **Target:** Qualcomm Dragonwing IQ-9075 EVK  
@@ -126,8 +126,11 @@ The banner shows each cue against its threshold. On task those are 20 and 15 deg
 - A computer with an **arm64** Python 3.10 to 3.13 for the AI Hub client
 
 ```bash
-python -m venv venv && ./venv/bin/pip install "qai-hub-models[face-det-lite,facemap-3dmm]==0.58.0" qai-hub
+git clone https://github.com/SamuelAlexander/dragonwing-gaze-attention.git
+cd dragonwing-gaze-attention
+python3 -m venv venv && ./venv/bin/pip install "qai-hub-models[face-det-lite,facemap-3dmm]==0.58.0" qai-hub
 ./venv/bin/python -c "import platform; print(platform.machine())"   # must say arm64
+./venv/bin/qai-hub configure --api_token YOUR_TOKEN
 ```
 
 > **Gotcha: keep the version.** Step 1 and its workarounds were run with 0.58.0. Newer releases (0.70.0, checked 2026-12-26) ignore the names in the square brackets, so `scikit-image`, which `face_det_lite` needs, is not installed.
@@ -169,15 +172,28 @@ The landmark model needs three basis arrays to turn its output into coordinates.
 
 ## Step 2: set up the board
 
+The scripts reach the NPU through Qualcomm's QNN delegate. Log in to the board and check for it. If it isn't there, install it from Qualcomm's package archive:
+
 ```bash
 ssh <your-board>
-mkdir -p ~/projects/gaze-attention/{scripts,models,results,test-data}
-cd ~/projects/gaze-attention
-python3 -m venv venv
-./venv/bin/pip install ai-edge-litert opencv-python numpy
+ls -l /usr/lib/libQnnTFLiteDelegate.so      # already there? skip the next two lines
+sudo apt-add-repository -y ppa:ubuntu-qcom-iot/qcom-ppa
+sudo apt install -y libqnn1
 ```
 
-Install `opencv-python`, not `opencv-python-headless`, or `--display` fails later. Copy `models/` and `scripts/` across with `scp`.
+I ran version 2.46. The archive now offers 2.49, which I haven't tested.
+
+Then set up the project folder, still on the board:
+
+```bash
+mkdir -p ~/projects/gaze-attention/{scripts,models,results,test-data}
+cd ~/projects/gaze-attention
+sudo apt update && sudo apt install -y python3-venv v4l-utils
+python3 -m venv venv
+./venv/bin/pip install ai-edge-litert opencv-python numpy scipy
+```
+
+Install `opencv-python`, not `opencv-python-headless`, or `--display` fails later. Copy `models/`, `scripts/` and `test-data/` across with `scp -r`.
 
 ## Step 3: read the gaze of a single eye
 
@@ -283,6 +299,9 @@ MPIIGaze's original images carry the true gaze direction **and the true head rot
 | rotated by facemap_3dmm's head pose | 17.87 deg | 18.26 deg |
 
 ```bash
+mkdir -p test-data/mpiigaze
+curl -L -C - -o test-data/mpiigaze/MPIIGaze.tar.gz https://datasets.d2.mpi-inf.mpg.de/MPIIGaze/MPIIGaze.tar.gz   # 2.1 GB
+tar -xzf test-data/mpiigaze/MPIIGaze.tar.gz -C test-data/mpiigaze   # about 5 GB unpacked
 ./venv/bin/python scripts/check_fusion.py
 ```
 
@@ -366,6 +385,8 @@ Same code, same board, three to four times the cost.
 ./venv/bin/python scripts/attention.py --source 0 --display --calibrate
 ```
 
+Run it in a terminal on the board's own desktop. Over SSH, put `DISPLAY=:0 XAUTHORITY=$(ls /run/user/1000/.mutter-Xwaylandauth.*)` in front, or use `bash scripts/run_live.sh`, which does that for you and records to `results/live.mp4`. Both need a signed-in desktop session.
+
 The window opens on a live preview and waits. Look at whatever you want monitored and press `c`: it averages your gaze direction and the way your head faces over the next three seconds (`--calib-seconds`) and keeps both as the on-task axes. Press `r` to recalibrate at any time.
 
 A key press beats a countdown. With a countdown you race the clock, and if you are still settling when it expires you calibrate on the wrong direction without knowing. **Check the spread the calibration reports**: a steady stare gives about 1.4 degrees; above 15, you moved, and the axis is not worth keeping.
@@ -413,7 +434,7 @@ Scored on the board's NPU against MPIIGaze's evaluation subset, 576 samples acro
 ./venv/bin/python scripts/eval_mpiigaze.py --backend htp --limit 600
 ```
 
-MPIIGaze (Zhang et al., CVPR 2015) is licensed CC BY-NC-SA 4.0. The script downloads it from the authors; this repository publishes measurements only.
+MPIIGaze (Zhang et al., CVPR 2015) is licensed CC BY-NC-SA 4.0. Step 5 has the download commands; this repository publishes measurements only.
 
 The deployment is faithful, so 15 degrees is the real figure. At 60 cm it covers a region **31 cm wide**, most of a laptop screen.
 
@@ -507,7 +528,7 @@ scripts/
 
 ## Troubleshooting
 
-**`Something went wrong (an exception was thrown)` from the export CLI.** Step 1: set `QAIHM_CLI_VERBOSE_EXCEPTIONS=1`, then create the empty `release-assets.yaml`.
+**`Something went wrong (an exception was thrown)` from the export CLI.** Set `QAIHM_CLI_VERBOSE_EXCEPTIONS=1` to see the real error. `no release assets available` needs the empty `release-assets.yaml` from Step 1. `client.ini not found` means the API token isn't set: run `qai-hub configure` from "Before you start".
 
 **`OSError: [Errno 22]` loading EyeGaze from a script.** It is asking to clone a repository. Use `always_answer_prompts(True)`.
 
@@ -518,6 +539,8 @@ scripts/
 **Boxes are offset, or faces at the edges are missed.** Letterboxing, or undoing it (Step 4).
 
 **Gaze is wildly wrong on stylised photographs.** MPIIGaze is evenly lit, low-resolution webcam imagery; studio portraits with hard side light are far outside it. Test on footage like your deployment.
+
+**`could not open source 0`.** Your webcam has another number: Qualcomm's camera software can take `/dev/video0` and `/dev/video1`. `v4l2-ctl --list-devices` shows which is yours. For `/dev/video2`, pass `--source 2`. `run_live.sh` always uses 0, so change it there too.
 
 **The webcam sits at 10 FPS.** Request MJPG before setting the resolution.
 

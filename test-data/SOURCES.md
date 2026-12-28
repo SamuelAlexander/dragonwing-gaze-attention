@@ -22,12 +22,13 @@ at 1920x1080 and used unmodified.
 
 ## Dataset
 
-**MPIIGaze** is used for the accuracy section only. It is not redistributed here; the
-scripts download it.
+**MPIIGaze** is used for the accuracy section only. It is not redistributed here;
+Step 5 of the README has the download commands.
 
 > Zhang, Sugano, Fritz and Bulling. *Appearance-Based Gaze Estimation in the Wild.*
 > CVPR 2015. https://www.mpi-inf.mpg.de/MPIIGaze
 
 Download: `https://datasets.d2.mpi-inf.mpg.de/MPIIGaze/MPIIGaze.tar.gz` (2.1 GB).
-Only `Data/Normalized/` and `Evaluation Subset/` are needed, and both appear early in the
-archive, so a partial download can be extracted and used before the rest arrives.
+`eval_mpiigaze.py` needs only `Data/Normalized/` and `Evaluation Subset/`. Both appear early in
+the archive, so a partial download can be extracted and used before the rest arrives.
+`check_fusion.py` also needs `Data/Original/`, which comes after them.

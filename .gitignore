@@ -16,7 +16,7 @@ PLAN.md
 *.pt
 *.onnx
 
-# the MPIIGaze archive and its extraction: 2.1 GB, downloaded by the scripts
+# the MPIIGaze archive and its extraction: 2.1 GB, downloaded in Step 5
 test-data/mpiigaze/
 
 # Sam's raw camera footage and its transcodes. 2.6 GB, and three of them are over
